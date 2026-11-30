@@ -1,5 +1,8 @@
 # DevGitBrowser pour Android — Nouveautés
 
+## 1.0.2 — Bêta
+- 🔑 Code d'accès oublié sur une commande cachée : il peut désormais être réinitialisé de façon sécurisée.
+
 ## 1.0.1 — Bêta
 - 🔐 Les commandes cachées du navigateur PC fonctionnent aussi sur Android.
 - 🏅 Nouveaux succès secrets.

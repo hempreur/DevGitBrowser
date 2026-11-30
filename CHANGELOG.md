@@ -1,3 +1,6 @@
+## 2.2.1 — Bêta
+- 🔑 Code d'accès oublié sur une commande cachée : il peut désormais être réinitialisé de façon sécurisée.
+
 ## 2.2.0 — Bêta
 - 📱 L'application Android a désormais ses propres versions et ses propres téléchargements (DevGitBrowser Android 1.0.1 Bêta). Le navigateur Windows reste en 2.2.0 Bêta.
 - 🌐 Site officiel : nouvelle section Android, avec téléchargement direct de l'application.

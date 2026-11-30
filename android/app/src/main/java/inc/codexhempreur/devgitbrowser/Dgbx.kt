@@ -53,6 +53,7 @@ class XPrefs(ctx: Context) {
     val hasCode get() = !sp.getString("code", "").isNullOrEmpty()
     private var failures = 0
     private var blockedUntil = 0L
+    fun clearCode() { sp.edit().remove("code").apply(); failures = 0; blockedUntil = 0 }
 
     fun setCode(code: String) {
         if (code.isEmpty()) { sp.edit().remove("code").apply(); return }
@@ -128,12 +129,34 @@ fun MainActivity.toggleXmode() {
             val code = codeField(t("Code d’accès"))
             val d = AlertDialog.Builder(this).setTitle("🔞 DGBx").setView(box(code))
                 .setNegativeButton(t("Annuler"), null)
+                .setNeutralButton(t("Code oublié ?")) { _, _ -> forgotXCode() }
                 .setPositiveButton(t("Entrer")) { _, _ -> val err = x.check(code.text.toString().trim()); if (err != null) toast(err) else enterXmode() }.create()
             code.setOnEditorActionListener { _, _, _ -> d.getButton(AlertDialog.BUTTON_POSITIVE).performClick(); true }
             d.show(); code.requestFocus()
         }
         else -> enterXmode()
     }
+}
+
+/** Code oublié : la clé admin ou les 3 mots de sécurité suppriment le code (mêmes protections que l'admin). */
+fun MainActivity.forgotXCode() {
+    val proof = EditText(this).apply {
+        hint = t("Clé admin ou 3 mots de sécurité"); setTextColor(C.TEXT); setHintTextColor(C.MUTED); textSize = 15f; setSingleLine()
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        background = rounded(C.SURFACE, dp(10), dp(1), C.LINE); setPadding(dp(12), dp(10), dp(12), dp(10))
+    }
+    AlertDialog.Builder(this).setTitle(t("Code oublié"))
+        .setView(box(text(t("Pour supprimer le code d’accès, saisis ta clé admin ou tes 3 mots de sécurité séparés par des espaces. Tu pourras ensuite en choisir un nouveau avec le bouton « Code d’accès »."), 14f, C.MUTED), proof))
+        .setNegativeButton(t("Annuler"), null)
+        .setPositiveButton(t("Réinitialiser")) { _, _ ->
+            val value = proof.text.toString()
+            if (app.admin.lockedFor() > 0) { toast(t("Trop d’essais. Réessaie plus tard.")); return@setPositiveButton }
+            async({ app.admin.unlockWithProof(value) }) { ok, _ ->
+                if (ok == true) { app.xprefs.clearCode(); toast(t("Code d’accès supprimé.")); enterXmode() }
+                else toast(t("Clé admin ou mots de sécurité incorrects."))
+            }
+        }.show()
+    proof.requestFocus()
 }
 
 fun MainActivity.changeXCode() {

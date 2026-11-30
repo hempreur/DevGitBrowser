@@ -116,6 +116,11 @@ class Admin(ctx: Context) {
         val good = Scrypt.verify(AdminKeys.normalizeKey(key), AdminKeys.ORIGINAL_KEY_HASH)
         if (good) ok() else fail(); return good
     }
+    /** Clé admin ou 3 mots de sécurité séparés par des espaces (code DGBx oublié). Hors du fil principal. */
+    fun unlockWithProof(proof: String): Boolean {
+        val words = proof.trim().split(Regex("[\\s,;]+")).filter { it.isNotEmpty() }
+        return (words.size == 3 && unlockWithWords(words)) || (proof.isNotBlank() && unlockWithKey(proof.trim().take(200)))
+    }
     fun unlockWithWords(words: List<String>): Boolean {
         if (lockedFor() > 0 || words.size != 3) return false
         val good = Scrypt.verify(AdminKeys.recoveryPhrase(words), AdminKeys.RECOVERY_HASH)

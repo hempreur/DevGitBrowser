@@ -2810,6 +2810,17 @@ function registerIpc(){
       if(settings.xmodeCode && !checkCode(code)){ if(++xmodeFailures>=5){xmodeFailures=0;xmodeBlockedUntil=Date.now()+60_000;} throw new Error('Code d’accès incorrect.'); }
       xmodeFailures=0; s.xmode=true; broadcast(); return true;
     },
+    // Code oublié : la clé admin ou les 3 mots de sécurité suppriment le code (mêmes protections que l'admin).
+    'xmode:forgot':(s,proof)=>{
+      if(!settings.xmodeAge)throw new Error('Confirmation de majorité requise.');
+      adminLimiter.check();
+      const p=String(proof||'').trim().slice(0,200);
+      const words=p.split(/[\s,;]+/).filter(Boolean);
+      const ok=(words.length===3&&admin.verifySecret(admin.recoveryPhrase(words),admin.RECOVERY_HASH))||(p.length>0&&admin.verifySecret(admin.normalizeKey(p),adminKeyHash()));
+      if(!ok){adminLimiter.fail();logger.warn('DGBx : réinitialisation refusée');throw new Error('Clé admin ou mots de sécurité incorrects.');}
+      adminLimiter.ok(); settings.xmodeCode=''; xmodeFailures=0; xmodeBlockedUntil=0; saveSettings();
+      logger.info('DGBx : code d’accès réinitialisé'); s.xmode=true; broadcast(); return true;
+    },
     'xmode:exit':s=>exitXmode(s),
     'weather:set-city':async(_s,name)=>{
       const q=String(name||'').trim();

@@ -33,7 +33,7 @@ contextBridge.exposeInMainWorld('DevGit',Object.freeze({
   openLink:(url,mode)=>invoke('link:open',url,mode),
   about:()=>invoke('app:about'),copyDiagnostics:()=>invoke('app:copy-diagnostics'),openRepository:page=>invoke('app:open-repository',page),
   welcomed:()=>invoke('app:welcomed'),
-  xSetup:(age,code)=>invoke('xmode:setup',age,code),xEnter:code=>invoke('xmode:enter',code),xExit:()=>invoke('xmode:exit'),
+  xSetup:(age,code)=>invoke('xmode:setup',age,code),xEnter:code=>invoke('xmode:enter',code),xForgot:proof=>invoke('xmode:forgot',proof),xExit:()=>invoke('xmode:exit'),
   xResetCode:(code,next)=>invoke('xmode:reset-code',code,next),xOpen:url=>invoke('xmode:open',url),weatherCity:name=>invoke('weather:set-city',name),weatherRefresh:()=>invoke('weather:refresh'),
   adminUnlock:key=>invoke('admin:unlock',key),adminRecover:words=>invoke('admin:recover',words),adminClose:()=>invoke('admin:close'),adminStats:()=>invoke('admin:stats'),adminServerStats:()=>invoke('admin:server-stats'),adminSetToken:t=>invoke('admin:set-token',t),telemetryConsent:yes=>invoke('telemetry:consent',yes),rate:n=>invoke('telemetry:rate',n),storeCatalog:force=>invoke('store:catalog',force),storeDetails:id=>invoke('store:details',id),storeInstall:id=>invoke('store:install',id),storeUninstall:id=>invoke('store:uninstall',id),storePublish:id=>invoke('store:publish',id),storeUnpublish:id=>invoke('store:unpublish',id),openLog:()=>invoke('app:open-log'),repair:what=>invoke('app:repair',what),
   pwCreate:m=>invoke('pw:create',m),pwUnlock:m=>invoke('pw:unlock',m),pwLock:()=>invoke('pw:lock'),pwList:q=>invoke('pw:list',q),

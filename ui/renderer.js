@@ -1072,12 +1072,24 @@ function toggleXmode(){
   const setup=current?.xmodeSetup||{};
   $('x-gate-first').classList.toggle('hidden',Boolean(setup.age));
   $('x-gate-code').classList.toggle('hidden',!(setup.age&&setup.code));
+  $('x-gate-forgot').classList.add('hidden');$('x-forgot-proof').value='';
   $('x-age').checked=false;$('x-new-code').value='';$('x-enter-code').value='';
   if(setup.age&&!setup.code){run(()=>api.xEnter(''));return;}
   showPanel('xgate').then(()=>setTimeout(()=>(setup.age?$('x-enter-code'):$('x-age')).focus(),40));
 }
 $('x-gate-cancel').addEventListener('click',()=>showPanel(''));
+// Code oublié : remise à zéro avec la clé admin ou les 3 mots de sécurité.
+$('x-forgot').addEventListener('click',()=>{
+  $('x-gate-code').classList.add('hidden');$('x-gate-forgot').classList.remove('hidden');
+  $('x-forgot-proof').value='';setTimeout(()=>$('x-forgot-proof').focus(),20);
+});
+$('x-forgot-proof').addEventListener('keydown',e=>{if(e.key==='Enter')$('x-gate-ok').click();});
 $('x-gate-ok').addEventListener('click',async()=>{
+  if(!$('x-gate-forgot').classList.contains('hidden')){
+    const proof=$('x-forgot-proof').value;$('x-forgot-proof').value='';
+    if(await run(()=>api.xForgot(proof),'Code d’accès supprimé. Choisis-en un nouveau avec « Code d’accès », en bas de page.'))await showPanel('');
+    return;
+  }
   const setup=current?.xmodeSetup||{};
   const ok=setup.age?await run(()=>api.xEnter($('x-enter-code').value)):await run(()=>api.xSetup($('x-age').checked,$('x-new-code').value));
   $('x-new-code').value='';$('x-enter-code').value='';
