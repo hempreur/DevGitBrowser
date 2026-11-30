@@ -332,6 +332,9 @@ body.x-mode .panel{background:#0b0309!important}
 .x-gate-card input[type=password]:focus{border-color:#ff2d8a}
 .x-check{display:flex!important;gap:10px;align-items:flex-start;font-size:13px!important;color:#fbe9f2!important;cursor:pointer}
 .x-check input{margin-top:3px;accent-color:#ff2d8a}
+.x-gate-card input#x-forgot-proof{letter-spacing:1px}
+.x-forgot{display:block;margin:10px 0 0 auto;background:none;border:0;padding:2px 0;color:#ff7ab8;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.x-forgot:hover{color:#fff}
 .x-gate-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 
 /* ===================================================================== */
