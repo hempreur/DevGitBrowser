@@ -16,6 +16,8 @@ class App : Application() {
     lateinit var server: Server; private set
     lateinit var vault: Vault; private set
     lateinit var updater: Updater; private set
+    /** Fenêtre au premier plan (pour afficher la confirmation d'installation d'une mise à jour). */
+    @Volatile var visible: java.lang.ref.WeakReference<MainActivity>? = null
     lateinit var achievements: Achievements; private set
     lateinit var admin: Admin; private set
     val tor: TorMode by lazy { TorMode(this) }

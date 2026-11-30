@@ -121,7 +121,12 @@ class Updater(private val ctx: Context) {
     /** Remise du fichier à l'installateur d'Android (qui vérifie la signature et demande la confirmation). */
     fun install(apk: File) {
         val pi = ctx.packageManager.packageInstaller
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+            setAppPackageName(ctx.packageName); setSize(apk.length())
+            setInstallReason(android.content.pm.PackageManager.INSTALL_REASON_USER)
+            // Android 12+ : sans confirmation quand c'est permis (l'appli a déjà installé sa version actuelle elle-même).
+            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
         val id = pi.createSession(params)
         pi.openSession(id).use { s ->
             s.openWrite("devgitbrowser.apk", 0, apk.length()).use { out -> apk.inputStream().use { it.copyTo(out) }; s.fsync(out) }
@@ -134,11 +139,45 @@ class Updater(private val ctx: Context) {
 
 class InstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -999) == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            val confirm: Intent? = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-                else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
-            confirm?.let { it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(it) }
+        val app = context.applicationContext as App
+        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -999)
+        val activity = app.visible?.get()
+        when (status) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                val confirm: Intent = (if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                    else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)) ?: return
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                // Android interdit d'ouvrir une fenêtre depuis l'arrière-plan : on passe par l'appli si elle est
+                // affichée, sinon par une notification à toucher.
+                val shown = activity != null && try { activity.startActivity(confirm); true } catch (_: Exception) { false }
+                if (!shown) {
+                    val pi = PendingIntent.getActivity(context, 4202, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                    Notifier.showIntent(context, "updates", 7, t("Mise à jour prête"), t("Touche ici pour installer la nouvelle version de DevGitBrowser."), pi)
+                }
+            }
+            PackageInstaller.STATUS_SUCCESS -> {}
+            PackageInstaller.STATUS_FAILURE_ABORTED -> activity?.runOnUiThread { android.widget.Toast.makeText(activity, t("Mise à jour annulée."), android.widget.Toast.LENGTH_SHORT).show() }
+            else -> {
+                val why = when (status) {
+                    PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> t("signature différente de la version installée")
+                    PackageInstaller.STATUS_FAILURE_STORAGE -> t("espace de stockage insuffisant")
+                    PackageInstaller.STATUS_FAILURE_INVALID -> t("fichier de mise à jour invalide")
+                    else -> intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: t("erreur inconnue")
+                }
+                val msg = t("Mise à jour non installée : %s").format(why)
+                if (activity != null) activity.runOnUiThread { android.widget.Toast.makeText(activity, msg, android.widget.Toast.LENGTH_LONG).show() }
+                else Notifier.show(context, "updates", 7, t("Mise à jour"), msg)
+            }
         }
+    }
+}
+
+/** Après une mise à jour (l'appli est fermée par Android pendant l'installation) : notification pour la rouvrir. */
+class UpdatedReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED || !BuildConfig.SELF_UPDATE) return
+        Notifier.channels(context)
+        Notifier.show(context, "updates", 8, t("DevGitBrowser est à jour"), t("Version %s installée. Touche ici pour rouvrir le navigateur.").format(BuildConfig.VERSION_NAME))
     }
 }
 
