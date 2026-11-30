@@ -174,8 +174,9 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onResume() { super.onResume(); resumed = true; active?.web?.onResume(); ui.postDelayed(minuteTick, 60_000) }
+    override fun onResume() { super.onResume(); resumed = true; a.visible = java.lang.ref.WeakReference(this); active?.web?.onResume(); ui.postDelayed(minuteTick, 60_000) }
     override fun onPause() {
+        if (a.visible?.get() === this) a.visible = null
         super.onPause(); resumed = false; ui.removeCallbacks(minuteTick)
         CookieManager.getInstance().flush()
     }
@@ -1343,7 +1344,7 @@ if(us.length&&u)set(us[us.length-1],u);set(f,p);return 'ok';})(${JSONObject.quot
             updateProgress = -1; refreshBanners()
             if (file == null) { toast(t("Téléchargement de la mise à jour impossible : %s").format(err ?: "")); return@download }
             saveTabs()
-            try { a.updater.install(file) } catch (e: Exception) { toast(t("Installation impossible : %s").format(e.message ?: "")) }
+            try { a.updater.install(file); toast(t("Installation de la mise à jour…")) } catch (e: Exception) { toast(t("Installation impossible : %s").format(e.message ?: "")) }
         }
     }
 }

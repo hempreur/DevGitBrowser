@@ -1,5 +1,10 @@
 # DevGitBrowser pour Android — Nouveautés
 
+## 1.0.3 — Bêta
+- 🔄 Mises à jour plus fiables : la fenêtre d'installation s'ouvre bien, ou une notification « Mise à jour prête » s'affiche si l'appli est en arrière-plan.
+- ⚡ À partir de cette version, les mises à jour suivantes peuvent s'installer sans confirmation (Android 12 et plus récent).
+- 🔔 Notification « DevGitBrowser est à jour » une fois l'installation terminée, et message clair en cas d'échec.
+
 ## 1.0.2 — Bêta
 - 🔑 Code d'accès oublié sur une commande cachée : il peut désormais être réinitialisé de façon sécurisée.
 

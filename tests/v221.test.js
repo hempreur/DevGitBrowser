@@ -17,7 +17,15 @@ test('code DGBx oublié : réinitialisation par clé admin ou mots de sécurité
 test('code DGBx oublié (Android) et versions séparées',()=>{
   const d=read('android/app/src/main/java/inc/codexhempreur/devgitbrowser/Dgbx.kt');
   assert.match(d,/setNeutralButton\(t\("Code oublié \?"\)\)/);assert.match(d,/unlockWithProof\(value\)/);assert.match(d,/clearCode\(\)/);
-  assert.equal(JSON.parse(read('android/version.json')).version,'1.0.2');
+  assert.match(JSON.parse(read('android/version.json')).version,/^1\.0\.[2-9]$/);
   assert.match(read('android/CHANGELOG.md'),/^## 1\.0\.2/m);
   assert.doesNotMatch(read('CHANGELOG.md')+read('android/CHANGELOG.md'),/DGBx|SxOnSite|AdminDBG/);
+});
+
+test('Android : installation des mises à jour fiable',()=>{
+  const v=read('android/app/src/main/java/inc/codexhempreur/devgitbrowser/Vault.kt');
+  assert.match(v,/USER_ACTION_NOT_REQUIRED/);assert.match(v,/app\.visible\?\.get\(\)/);assert.match(v,/Notifier\.showIntent/);
+  assert.match(v,/class UpdatedReceiver/);
+  assert.match(read('android/app/src/main/AndroidManifest.xml'),/MY_PACKAGE_REPLACED/);
+  assert.equal(JSON.parse(read('android/version.json')).version,'1.0.3');
 });

@@ -26,10 +26,13 @@ object Notifier {
     }
 
     fun show(ctx: Context, channel: String, id: Int, title: String, body: String, extra: String? = null) {
-        if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val intent = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (extra != null) intent.putExtra("dgb-open", extra)
-        val open = PendingIntent.getActivity(ctx, id, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        showIntent(ctx, channel, id, title, body, PendingIntent.getActivity(ctx, id, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+    }
+
+    fun showIntent(ctx: Context, channel: String, id: Int, title: String, body: String, open: PendingIntent) {
+        if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val n = Notification.Builder(ctx, channel).setSmallIcon(R.drawable.ic_shield).setContentTitle(title).setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body)).setContentIntent(open).setAutoCancel(true).build()
         ctx.getSystemService(NotificationManager::class.java).notify(id, n)
